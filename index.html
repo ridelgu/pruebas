@@ -711,10 +711,6 @@ let lastSvg = null;
 let renderVersion = 0;
 
 
-/* =========================================================
-   LEER PUNTOS
-   ========================================================= */
-
 function readPoints(){
 
   return $('points')
@@ -727,10 +723,6 @@ function readPoints(){
 
 }
 
-
-/* =========================================================
-   ESTADO
-   ========================================================= */
 
 function prepareState(){
 
@@ -796,10 +788,6 @@ function prepareState(){
 }
 
 
-/* =========================================================
-   BOTONES RÁPIDOS
-   ========================================================= */
-
 function quickButton(
   label,
   value,
@@ -823,10 +811,6 @@ function quickButton(
 }
 
 
-/* =========================================================
-   TEXTO VISIBLE
-   ========================================================= */
-
 function visiblePointLabel(tex){
 
   return String(tex)
@@ -845,18 +829,10 @@ function visiblePointLabel(tex){
 }
 
 
-/* =========================================================
-   CONTROLES
-   ========================================================= */
-
 function buildControls(){
 
   prepareState();
 
-
-  /* ---------------------------------------------------------
-     INTERVALOS
-     --------------------------------------------------------- */
 
   const I =
     $('intervals');
@@ -1040,10 +1016,6 @@ function buildControls(){
   }
 
 
-  /* ---------------------------------------------------------
-     PUNTOS
-     --------------------------------------------------------- */
-
   const T =
     $('tops');
 
@@ -1122,8 +1094,6 @@ function buildControls(){
     card.appendChild(input);
 
 
-    /* MULTIPLICIDAD PAR */
-
     const multLabel =
       document.createElement('label');
 
@@ -1167,8 +1137,6 @@ function buildControls(){
 
     card.appendChild(multLabel);
 
-
-    /* MOSTRAR ETIQUETA */
 
     const showLabel =
       document.createElement('label');
@@ -1288,10 +1256,6 @@ function buildControls(){
 
 }
 
-
-/* =========================================================
-   LATEX → SVG
-   ========================================================= */
 
 async function mathFragment(
   tex,
@@ -1417,10 +1381,6 @@ async function mathFragment(
 }
 
 
-/* =========================================================
-   EXPRESIÓN SG
-   ========================================================= */
-
 function fullLeftExpression(){
 
   const expr =
@@ -1440,10 +1400,6 @@ function fullLeftExpression(){
 
 }
 
-
-/* =========================================================
-   RENDER
-   ========================================================= */
 
 async function render(){
 
@@ -1572,19 +1528,21 @@ async function render(){
   `;
 
 
-  /* SG */
+  /*
+    SG + expresión
+    Ahora está alineado verticalmente
+    con los signos de los intervalos.
+  */
 
   svg +=
     await mathFragment(
       fullLeftExpression(),
       LM - 18,
-      y0,
-      31,
+      y0 - 31,
+      29,
       'right'
     );
 
-
-  /* RECTA */
 
   svg += `
     <line
@@ -1598,8 +1556,6 @@ async function render(){
     />
   `;
 
-
-  /* SÍMBOLO JUNTO A LA FLECHA */
 
   const arrowLabel =
     $('arrowLabel')
@@ -1621,8 +1577,6 @@ async function render(){
   }
 
 
-  /* PUNTOS */
-
   for(let i=0; i<n; i++){
 
     const x =
@@ -1634,11 +1588,6 @@ async function render(){
 
 
     if(evenMultiplicity[i]){
-
-      /*
-        Las dos rayitas están ahora
-        a la mitad de distancia
-      */
 
       const sep =
         2;
@@ -1682,8 +1631,6 @@ async function render(){
     }
 
 
-    /* ETIQUETA DEBAJO */
-
     if(showPointLabel[i]){
 
       svg +=
@@ -1697,8 +1644,6 @@ async function render(){
 
     }
 
-
-    /* VALOR SOBRE EL PUNTO */
 
     if(top){
 
@@ -1715,8 +1660,6 @@ async function render(){
 
   }
 
-
-  /* INTERVALOS */
 
   for(let i=0; i<intervalValues.length; i++){
 
@@ -1766,10 +1709,6 @@ async function render(){
 
 }
 
-
-/* =========================================================
-   GENERAR TIKZ
-   ========================================================= */
 
 function generateTikz(){
 
@@ -1855,8 +1794,12 @@ function generateTikz(){
   );
 
 
+  /*
+    SG alineado con los signos
+  */
+
   t.push(
-    `  \\node[anchor=east] at (-0.25,0) {$${fullLeftExpression()}$};`
+    `  \\node[anchor=east] at (-0.25,0.5) {$${fullLeftExpression()}$};`
   );
 
 
@@ -1864,8 +1807,6 @@ function generateTikz(){
     `  \\draw[->] (0,0) -- (${L},0);`
   );
 
-
-  /* SÍMBOLO JUNTO A LA FLECHA */
 
   const arrowLabel =
     $('arrowLabel')
@@ -1881,8 +1822,6 @@ function generateTikz(){
 
   }
 
-
-  /* PUNTOS */
 
   for(let i=0; i<n; i++){
 
@@ -1941,8 +1880,6 @@ function generateTikz(){
   }
 
 
-  /* INTERVALOS */
-
   for(let i=0; i<intervalValues.length; i++){
 
     const tex =
@@ -1982,10 +1919,6 @@ function generateTikz(){
 }
 
 
-/* =========================================================
-   ACTUALIZAR PUNTOS
-   ========================================================= */
-
 function updatePoints(){
 
   buildControls();
@@ -1994,10 +1927,6 @@ function updatePoints(){
 
 }
 
-
-/* =========================================================
-   EVENTOS
-   ========================================================= */
 
 $('points').addEventListener(
   'input',
@@ -2022,10 +1951,6 @@ $('full').addEventListener(
   generateTikz
 );
 
-
-/* =========================================================
-   COPIAR
-   ========================================================= */
 
 $('copy').onclick =
 async ()=>{
@@ -2068,10 +1993,6 @@ async ()=>{
 };
 
 
-/* =========================================================
-   MENSAJES
-   ========================================================= */
-
 function note(t){
 
   $('dlmsg').textContent =
@@ -2088,10 +2009,6 @@ function note(t){
 }
 
 
-/* =========================================================
-   EXPORTAR SVG
-   ========================================================= */
-
 function exportSvg(){
 
   if(!lastSvg){
@@ -2106,10 +2023,6 @@ function exportSvg(){
 
 }
 
-
-/* =========================================================
-   GUARDAR
-   ========================================================= */
 
 function save(
   filename,
@@ -2195,10 +2108,6 @@ function save(
 }
 
 
-/* =========================================================
-   DESCARGAR SVG
-   ========================================================= */
-
 $('dlsvg').onclick =
 ()=>{
 
@@ -2221,10 +2130,6 @@ $('dlsvg').onclick =
 
 };
 
-
-/* =========================================================
-   DESCARGAR PNG
-   ========================================================= */
 
 $('dlpng').onclick =
 ()=>{
@@ -2333,10 +2238,6 @@ $('dlpng').onclick =
 
 };
 
-
-/* =========================================================
-   INICIO
-   ========================================================= */
 
 window.addEventListener(
   'load',
