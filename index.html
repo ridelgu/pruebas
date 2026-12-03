@@ -570,6 +570,7 @@ button:focus-visible{
       <code>f'(\alpha)</code>.
       Si activas <strong>Multiplicidad par</strong>,
       el punto se dibuja con dos rayitas verticales.
+      También puedes ocultar la etiqueta que aparece debajo de cada punto.
     </div>
 
     <div
@@ -704,6 +705,7 @@ let points = [];
 let intervalValues = [];
 let topValues = [];
 let evenMultiplicity = [];
+let showPointLabel = [];
 let lastSvg = null;
 let renderVersion = 0;
 
@@ -773,6 +775,16 @@ function prepareState(){
   }
 
   evenMultiplicity.length =
+    points.length;
+
+
+  while(showPointLabel.length < points.length){
+
+    showPointLabel.push(true);
+
+  }
+
+  showPointLabel.length =
     points.length;
 
 
@@ -1042,6 +1054,38 @@ function buildControls(){
     );
 
     card.appendChild(multLabel);
+
+
+    const showLabel =
+      document.createElement('label');
+
+    showLabel.className =
+      'mult-box';
+
+
+    const showCheck =
+      document.createElement('input');
+
+    showCheck.type =
+      'checkbox';
+
+    showCheck.checked =
+      showPointLabel[i];
+
+    showCheck.onchange =
+      ()=>{
+        showPointLabel[i] = showCheck.checked;
+        render();
+      };
+
+
+    showLabel.appendChild(showCheck);
+
+    showLabel.appendChild(
+      document.createTextNode('Mostrar etiqueta debajo')
+    );
+
+    card.appendChild(showLabel);
 
 
     const quick =
@@ -1362,7 +1406,7 @@ async function render(){
         arrowLabel,
         lineEnd - 15,
         y0 + 28,
-        25,
+        14,
         'center'
       );
 
@@ -1381,7 +1425,7 @@ async function render(){
     if(evenMultiplicity[i]){
 
       const sep =
-        4;
+        2;
 
       svg += `
         <line
@@ -1421,14 +1465,18 @@ async function render(){
     }
 
 
-    svg +=
-      await mathFragment(
-        points[i],
-        x,
-        y0 + 32,
-        28,
-        'center'
-      );
+    if(showPointLabel[i]){
+
+      svg +=
+        await mathFragment(
+          points[i],
+          x,
+          y0 + 32,
+          28,
+          'center'
+        );
+
+    }
 
 
     if(top){
@@ -1590,7 +1638,7 @@ function generateTikz(){
   if(arrowLabel){
 
     t.push(
-      `  \\node[below=3pt] at (${L-0.25},0) {$${arrowLabel}$};`
+      `  \\node[below=3pt,scale=0.55] at (${L-0.25},0) {$${arrowLabel}$};`
     );
 
   }
@@ -1605,10 +1653,10 @@ function generateTikz(){
     if(evenMultiplicity[i]){
 
       const leftX =
-        (x - 0.07).toFixed(2);
+        (x - 0.035).toFixed(3);
 
       const rightX =
-        (x + 0.07).toFixed(2);
+        (x + 0.035).toFixed(3);
 
 
       t.push(
@@ -1627,9 +1675,13 @@ function generateTikz(){
     }
 
 
-    t.push(
-      `  \\node[below=2pt] at (${x},-0.12) {$${points[i]}$};`
-    );
+    if(showPointLabel[i]){
+
+      t.push(
+        `  \\node[below=2pt] at (${x},-0.12) {$${points[i]}$};`
+      );
+
+    }
 
 
     const top =
